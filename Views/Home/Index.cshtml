@@ -1,0 +1,311 @@
+﻿@{
+    ViewData["Title"] = "Contract Monthly Claim System";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f9fc;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 700px;
+            text-align: center;
+        }
+
+        h2, h3 {
+            margin-bottom: 20px;
+        }
+
+        form div {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #0078d7;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+            button:hover {
+                background: #005fa3;
+            }
+
+        .toggle-password {
+            cursor: pointer;
+            font-size: 12px;
+            color: #0078d7;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .switch-btn {
+            background: #28a745;
+        }
+
+            .switch-btn:hover {
+                background: #1e7e34;
+            }
+
+        .hidden {
+            display: none;
+        }
+
+        ul {
+            text-align: left;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #f0f0f0;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+
+        <!-- Register Form -->
+        <div id="registerSection">
+            <h2>Register</h2>
+            <form id="registerForm" onsubmit="registerUser(event)">
+                <div>
+                    <label for="registerName">Full Name</label>
+                    <input type="text" id="registerName" required />
+                </div>
+                <div>
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" required />
+                </div>
+                <div>
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" required />
+                    <span class="toggle-password" onclick="togglePassword('registerPassword')">Show Password</span>
+                </div>
+                <div>
+                    <label for="registerRole">Role</label>
+                    <select id="registerRole" required>
+                        <option value="">-- Select Role --</option>
+                        <option value="Lecturer">Lecturer</option>
+                        <option value="Professor">Professor</option>
+                        <option value="Student">Student</option>
+                        <option value="Worker">Worker</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <button type="submit">Register</button>
+            </form>
+            <button class="switch-btn" onclick="showLogin()">Already Registered? Login</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginSection" class="hidden">
+            <h2>Login</h2>
+            <form id="loginForm" onsubmit="loginUser(event)">
+                <div>
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required />
+                </div>
+                <div>
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required />
+                    <span class="toggle-password" onclick="togglePassword('loginPassword')">Show Password</span>
+                </div>
+                <button type="submit">Login</button>
+            </form>
+            <button class="switch-btn" onclick="showRegister()">Back to Register</button>
+        </div>
+
+        <!-- Claims Section -->
+        <div id="claimsSection" class="hidden">
+            <h2>Contract Monthly Claim System</h2>
+            <p>Welcome! Below are the system features:</p>
+            <ul>
+                <li>Lecturers can submit their claims at any time with a click of a button.</li>
+                <li>Programme Coordinators and Academic Managers can easily verify and approve the claims.</li>
+                <li>Lecturers can upload supporting documents for their claims. The claim status can be tracked transparently until it is settled.</li>
+                <li>The system always provides consistent and reliable information.</li>
+            </ul>
+
+            <h3>Submit a Claim</h3>
+            <form id="claimForm" onsubmit="submitClaim(event)">
+                <div>
+                    <label for="claimTitle">Claim Title</label>
+                    <input type="text" id="claimTitle" required />
+                </div>
+                <div>
+                    <label for="claimDescription">Description</label>
+                    <textarea id="claimDescription" rows="3" required></textarea>
+                </div>
+                <div>
+                    <label for="claimFile">Upload Supporting Document</label>
+                    <input type="file" id="claimFile" />
+                </div>
+                <button type="submit">Submit Claim</button>
+            </form>
+        </div>
+
+        <!-- Claim Status Section -->
+        <div id="claimStatusSection" class="hidden">
+            <h2>My Claim Status</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Claim Title</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="claimStatusTable">
+                    <!-- Claims will load here -->
+                </tbody>
+            </table>
+            <button class="switch-btn" onclick="backToClaims()">Back to Claim Form</button>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === "password" ? "text" : "password";
+        }
+
+        function showLogin() {
+            document.getElementById("registerSection").classList.add("hidden");
+            document.getElementById("loginSection").classList.remove("hidden");
+        }
+
+        function showRegister() {
+            document.getElementById("loginSection").classList.add("hidden");
+            document.getElementById("registerSection").classList.remove("hidden");
+        }
+
+        function registerUser(event) {
+            event.preventDefault();
+            const name = document.getElementById("registerName").value;
+            const email = document.getElementById("registerEmail").value;
+            const password = document.getElementById("registerPassword").value;
+            const role = document.getElementById("registerRole").value;
+
+            localStorage.setItem("user", JSON.stringify({ name, email, password, role }));
+            alert("Registration successful! Please login.");
+            showLogin();
+        }
+
+        function loginUser(event) {
+            event.preventDefault();
+            const email = document.getElementById("loginEmail").value;
+            const password = document.getElementById("loginPassword").value;
+
+            const storedUser = JSON.parse(localStorage.getItem("user"));
+
+            if (storedUser && storedUser.email === email && storedUser.password === password) {
+                alert("Login successful! Welcome " + storedUser.name);
+                document.getElementById("loginSection").classList.add("hidden");
+                document.getElementById("claimsSection").classList.remove("hidden");
+            } else {
+                alert("Invalid email or password!");
+            }
+        }
+
+        function submitClaim(event) {
+            event.preventDefault();
+            const title = document.getElementById("claimTitle").value;
+            const desc = document.getElementById("claimDescription").value;
+
+            const user = JSON.parse(localStorage.getItem("user"));
+
+            let claims = JSON.parse(localStorage.getItem("claims")) || [];
+            claims.push({
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                title,
+                desc,
+                status: "Pending"
+            });
+            localStorage.setItem("claims", JSON.stringify(claims));
+
+            loadClaims();
+            document.getElementById("claimsSection").classList.add("hidden");
+            document.getElementById("claimStatusSection").classList.remove("hidden");
+        }
+
+        function loadClaims() {
+            const claims = JSON.parse(localStorage.getItem("claims")) || [];
+            const table = document.getElementById("claimStatusTable");
+            table.innerHTML = "";
+
+            claims.forEach(claim => {
+                const row = `<tr>
+                    <td>${claim.name}</td>
+                    <td>${claim.email}</td>
+                    <td>${claim.role}</td>
+                    <td>${claim.title}</td>
+                    <td>${claim.desc}</td>
+                    <td class="status">${claim.status}</td>
+                </tr>`;
+                table.innerHTML += row;
+            });
+        }
+
+        function backToClaims() {
+            document.getElementById("claimStatusSection").classList.add("hidden");
+            document.getElementById("claimsSection").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
+
+
